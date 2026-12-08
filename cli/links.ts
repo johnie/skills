@@ -85,6 +85,12 @@ export const linkSkill = (name: string): string => {
 };
 
 export const unlinkSkill = (name: string): string => {
+  // Not checked against discoverSkills(), so a link left by a deleted skill can still be removed; but the name
+  // must stay one entry inside TARGET_DIR, or `unlink ../settings.json` would delete a link outside it.
+  if (name === "" || path.basename(name) !== name) {
+    throw new Error(`Error: '${name}' is not a skill name`);
+  }
+
   const state = linkState(name);
 
   if (state === "absent") {

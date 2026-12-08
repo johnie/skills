@@ -15,6 +15,9 @@ import { getSkill } from "./lib/skills";
  */
 const server = new Hono();
 
+const LEADING_SLASHES_RE = /^[/\\]+/u;
+const WEAK_PREFIX_RE = /^W\//u;
+
 /** Every error the framework catches lands here: a thrown action, a failed render, SSR falling over. */
 onServerError((failure, { source, request }) => {
   const message = failure instanceof Error ? failure.message : String(failure);
@@ -31,9 +34,12 @@ server.use(csrf({ origin: (origin, c) => origin === publicUrl(c).origin }));
 /** `/commit/` and `/commit` should not be two pages. */
 server.use(trimTrailingSlash({ alwaysRedirect: true }));
 
-/** Skill pages lived under `/skills/` before they moved to the root: `/skills/commit` is now `/commit`. */
+/**
+ * Skill pages lived under `/skills/` before they moved to the root: `/skills/commit` is now `/commit`. The param
+ * arrives decoded, so leading slashes and backslashes go: `/skills/%2Fevil.com` must not redirect to `//evil.com`.
+ */
 server.get("/skills/:path{.+}", (c) =>
-  c.redirect(`/${c.req.param("path")}`, 301)
+  c.redirect(`/${c.req.param("path").replace(LEADING_SLASHES_RE, "")}`, 301)
 );
 
 server.get("/api/health", (c) => c.json({ status: "ok" }));
@@ -75,10 +81,16 @@ server.get("/:name", async (c, downstream) => {
   c.header("Vary", "Accept");
   c.header("ETag", bundle.etag);
 
+  // Weak comparison (RFC 9110 §13.1.2): Cloudflare weakens the ETag when it compresses the body, so a client
+  // revalidates with `W/"…"`.
   const fresh = c.req
     .header("If-None-Match")
     ?.split(",")
-    .some((tag) => tag.trim() === bundle.etag);
+    .some((tag) => {
+      const opaque = tag.trim().replace(WEAK_PREFIX_RE, "");
+
+      return opaque === "*" || opaque === bundle.etag;
+    });
 
   if (fresh === true) {
     return c.body(null, 304);

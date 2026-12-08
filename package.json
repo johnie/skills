@@ -1,6 +1,7 @@
 {
   "name": "@johnie/skills",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "content-collections build && pnpm og && concurrently --kill-others --names content,web \"content-collections watch\" \"rshono dev\"",

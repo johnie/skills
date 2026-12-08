@@ -18,7 +18,9 @@ export default function ServerError({ error }: ErrorPageProps) {
           </>
         )}
         <p>
-          <a href="/#skills">Browse skills</a>
+          <a href="/#skills" data-cuelume-tap>
+            Browse skills
+          </a>
         </p>
       </Container>
     </Layout>

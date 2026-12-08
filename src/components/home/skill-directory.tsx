@@ -114,6 +114,8 @@ export const SkillDirectory = ({ skills }: { skills: readonly Skill[] }) => {
               id={searchId}
               ref={searchRef}
               type="search"
+              data-cuelume-type
+              data-cuelume-emphasis="subtle"
               placeholder="pull requests"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -143,6 +145,7 @@ export const SkillDirectory = ({ skills }: { skills: readonly Skill[] }) => {
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
+                data-cuelume-tap
                 className="flex-none px-2 text-sm font-normal group-data-horizontal/tabs:after:-bottom-px"
               >
                 {tab.label}
@@ -181,6 +184,7 @@ export const SkillDirectory = ({ skills }: { skills: readonly Skill[] }) => {
                 <Button
                   variant="outline"
                   className="mt-5"
+                  data-cuelume-tap
                   onClick={() => {
                     if (elsewhere > 0) {
                       setFilter("all");

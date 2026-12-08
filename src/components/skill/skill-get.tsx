@@ -51,7 +51,10 @@ const CliPanel = ({ skill }: { skill: SkillDocument }) => (
     </div>
     <Caption>
       Installs with the skills CLI, for the agents you pick. Listed on{" "}
-      <a href={site.skillsShUrl}>skills.sh</a>.
+      <a href={site.skillsShUrl} data-cuelume-tap>
+        skills.sh
+      </a>
+      .
     </Caption>
   </>
 );

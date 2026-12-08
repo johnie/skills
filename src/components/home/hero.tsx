@@ -25,7 +25,7 @@ export const Hero = () => (
           <Button
             size="lg"
             nativeButton={false}
-            render={<a href="#skills" />}
+            render={<a href="#skills" data-cuelume-tap />}
             className="h-11 px-4 text-sm no-underline"
           >
             Browse skills

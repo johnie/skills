@@ -49,6 +49,7 @@ export const AgentLogos = () => (
           href={agent.href}
           aria-label={agent.name}
           title={agent.name}
+          data-cuelume-tap
           className="text-muted-foreground/70 hover:text-muted-foreground flex no-underline outline-offset-4 transition-colors"
         >
           <svg

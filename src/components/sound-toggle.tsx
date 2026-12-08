@@ -5,13 +5,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { bind, play, setEnabled, setTheme, unlock } from "cuelume";
 import { useEffect, useState } from "react";
 
-/** `"off"` once the visitor has switched sound off; cuelume keeps nothing itself, so the choice lives here. */
-const STORAGE_KEY = "sound";
+import { SOUND_STORAGE_KEY } from "@/lib/sound";
 
 /** Storage can be disabled or full; the switch still works for the page's lifetime without it. */
 const store = (on: boolean) => {
   try {
-    localStorage.setItem(STORAGE_KEY, on ? "on" : "off");
+    localStorage.setItem(SOUND_STORAGE_KEY, on ? "on" : "off");
   } catch {
     // Not persisted.
   }
@@ -19,10 +18,15 @@ const store = (on: boolean) => {
 
 const stored = () => {
   try {
-    return localStorage.getItem(STORAGE_KEY) !== "off";
+    return localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
   } catch {
     return true;
   }
+};
+
+/** The icon follows `<html data-sound>`, which `soundPrepaintScript` sets before React hydrates. */
+const reflect = (on: boolean) => {
+  document.documentElement.dataset["sound"] = on ? "on" : "off";
 };
 
 /**
@@ -37,6 +41,7 @@ export const SoundToggle = ({ className }: { className?: string }) => {
     const restored = stored();
     setEnabled(restored);
     setOn(restored);
+    reflect(restored);
 
     return bind();
   }, []);
@@ -45,6 +50,7 @@ export const SoundToggle = ({ className }: { className?: string }) => {
     if (on) {
       setEnabled(false);
       setOn(false);
+      reflect(false);
       store(false);
 
       return;
@@ -55,6 +61,7 @@ export const SoundToggle = ({ className }: { className?: string }) => {
     const ready = await unlock();
     setEnabled(ready);
     setOn(ready);
+    reflect(ready);
 
     if (ready) {
       store(true);
@@ -71,8 +78,12 @@ export const SoundToggle = ({ className }: { className?: string }) => {
       className={className}
     >
       <HugeiconsIcon
-        icon={on ? VolumeHighIcon : VolumeOffIcon}
-        className="size-4"
+        icon={VolumeHighIcon}
+        className="size-4 in-data-[sound=off]:hidden"
+      />
+      <HugeiconsIcon
+        icon={VolumeOffIcon}
+        className="hidden size-4 in-data-[sound=off]:block"
       />
       <span className="sr-only">Sound</span>
     </button>

@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Crumb } from "@/components/site-header";
 import { ogImageHref, site } from "@/lib/site";
+import { soundPrepaintScript } from "@/lib/sound";
 
 import "../styles.css";
 
@@ -28,9 +29,12 @@ export const Layout = ({
   const heading = title ? `${title} · ${appName}` : appName;
 
   return (
-    <html lang="en">
+    // `soundPrepaintScript` sets `data-sound` on <html> before hydration.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        {/* oxlint-disable-next-line react/no-danger -- a fixed string from lib/sound.ts, no user input */}
+        <script dangerouslySetInnerHTML={{ __html: soundPrepaintScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{heading}</title>
         {description && <meta name="description" content={description} />}

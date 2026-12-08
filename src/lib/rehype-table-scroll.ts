@@ -9,7 +9,13 @@ const wrap = (node: Root | Element) => {
     if (child.tagName === "table") {
       return {
         children: [child],
-        properties: { className: ["table-scroll"] },
+        // A region that scrolls needs to take focus, or a keyboard can't scroll it (axe `scrollable-region-focusable`).
+        properties: {
+          ariaLabel: "Table",
+          className: ["table-scroll"],
+          role: "region",
+          tabIndex: 0,
+        },
         tagName: "div",
         type: "element",
       };

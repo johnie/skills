@@ -14,21 +14,30 @@ const WHITESPACE_RE = /\s/gu;
 const MARKDOWN_EXT = ".md";
 
 /**
- * Targets of links and link definitions, plus inline code that names a reference file (`references/foo.md`):
- * the model follows all three.
+ * What the model follows from a markdown file, each set resolved from its own base: link and definition targets
+ * from the file's folder, inline code that names a reference file (`references/foo.md`) from the skill root, since
+ * that is how SKILL.md writes it and a reference file repeating it means the same file.
  */
-const localTargets = (ast: Root): string[] =>
-  nodesOf(ast)
-    .flatMap((node) => {
-      if (node.type === "link" || node.type === "definition") {
-        return [node.url];
-      }
+const localTargets = (ast: Root) => {
+  const fromFile = new Set<string>();
+  const fromRoot = new Set<string>();
 
-      return node.type === "inlineCode" && REFERENCES_PATH_RE.test(node.value)
-        ? [node.value]
-        : [];
-    })
-    .filter((target) => !isExternalLink(target));
+  for (const node of nodesOf(ast)) {
+    if (
+      (node.type === "link" || node.type === "definition") &&
+      !isExternalLink(node.url)
+    ) {
+      fromFile.add(node.url);
+    } else if (
+      node.type === "inlineCode" &&
+      REFERENCES_PATH_RE.test(node.value)
+    ) {
+      fromRoot.add(node.value);
+    }
+  }
+
+  return { fromFile, fromRoot };
+};
 
 /**
  * GitHub's heading slugs: lowercase, drop punctuation, spaces become hyphens; duplicate headings get `-1`,
@@ -89,15 +98,20 @@ describe("Reference validation", () => {
 
       const broken = skillMarkdownFiles(root).flatMap((source) => {
         const ast = parseMarkdown(readFileSync(source, "utf-8"));
+        const { fromFile, fromRoot } = localTargets(ast);
 
-        return [...new Set(localTargets(ast))].flatMap((target) => {
+        return [
+          ...[...fromFile].map((target) => ({
+            base: path.dirname(source),
+            target,
+          })),
+          ...[...fromRoot].map((target) => ({ base: root, target })),
+        ].flatMap(({ base, target }) => {
           const [filePart = "", fragment] = target.split("#");
           const label = `${path.relative(root, source)} -> ${target}`;
 
           const resolved =
-            filePart === ""
-              ? source
-              : path.resolve(path.dirname(source), filePart);
+            filePart === "" ? source : path.resolve(base, filePart);
 
           if (!existsSync(resolved)) {
             return [`${label} (missing file)`];

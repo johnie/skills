@@ -148,7 +148,7 @@ export const SkillDirectory = ({ skills }: { skills: readonly Skill[] }) => {
                 data-cuelume-tap
                 className="flex-none px-2 text-sm font-normal group-data-horizontal/tabs:after:-bottom-px"
               >
-                {tab.label}
+                {tab.label}{" "}
                 <span className="text-muted-foreground font-mono text-xs">
                   {tab.count}
                 </span>

@@ -24,11 +24,18 @@ const SkillListing = z.object({
   writes: text,
 });
 
-/** A listing per skill directory name, and the names kept off the site. */
-export const SkillsConfigSchema = z.object({
-  exclude: z.array(text),
-  skills: z.record(text, SkillListing),
-});
+/**
+ * A listing per skill directory name, and the names kept off the site. A name is one or the other: an excluded
+ * skill's listing is never read.
+ */
+export const SkillsConfigSchema = z
+  .object({
+    exclude: z.array(text),
+    skills: z.record(text, SkillListing),
+  })
+  .refine(({ exclude, skills }) => !exclude.some((name) => name in skills), {
+    error: "A skill is either listed under skills or excluded, not both",
+  });
 
 export type SkillsConfig = z.input<typeof SkillsConfigSchema>;
 

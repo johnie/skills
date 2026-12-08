@@ -75,12 +75,5 @@ export default {
       summary: "Fixes TypeScript errors and strengthens your types.",
       writes: "types, type tests",
     },
-    "wp-cli": {
-      category: "wordpress",
-      never: "untested prod commands",
-      reads: "site state",
-      summary: "Manages WordPress sites from the command line.",
-      writes: "site data, config",
-    },
   },
 } satisfies SkillsConfig;

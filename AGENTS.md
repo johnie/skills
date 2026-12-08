@@ -42,9 +42,9 @@ This is a **skills repository** for Claude Code. Skills are domain-specific prom
   - `evals/trigger-set.json` - Optional description-triggering cases
   - Each skill is a self-contained unit
 
-- `catalog/` - What a skill is, shared by the CLI, the tests and the website build: `skills.ts` (the skills on disk; `<name>-workspace/` siblings are not skills) and `frontmatter.ts` (the SKILL.md frontmatter contract as a strict zod schema, plus the `allowed-tools` rule grammar). Depends on nothing else in the repo
+- `catalog/` - What a skill is, shared by the CLI, the tests and the website build: `skills.ts` (the skills on disk; `<name>-workspace/` siblings are not skills), `frontmatter.ts` (the SKILL.md frontmatter contract as a strict zod schema, plus the `allowed-tools` rule grammar) and `links.ts` (`isExternalLink`: which link targets in skill markdown leave the skill). Depends on nothing else in the repo
 - `cli/` - Stricli-based CLI (`pnpm run skills`) for symlinking skills to `~/.claude/skills/` where Claude Code discovers them. `links.ts` owns the symlink states and the link/unlink operations; a failure is thrown there and returned by the command, so it exits 1
-- `test/unit/` - Validation suite for every skill: frontmatter contract, directory structure, markdown shape, link resolution, dangerous-pattern scan, marketplace sync, eval sets. The suites check the skills, so a new rule belongs in `catalog/frontmatter.ts` or a suite, never in both
+- `test/unit/` - Validation suite for every skill: frontmatter contract, directory structure, markdown shape, link resolution, dangerous-pattern scan, repo-specific leak scan, marketplace sync, website config sync, eval sets. The suites check the skills, so a new rule belongs in `catalog/frontmatter.ts` or a suite, never in both
 - `.claude-plugin/marketplace.json` - Hand-maintained plugin manifest. **Add every new skill here**; a test fails if it drifts from `skills/`
 - `src/` - Website (rshono). Read <https://www.rshono.com/llms.txt> before guessing at a framework convention
   - `routes.ts` - Route table, the one file rshono requires

@@ -59,6 +59,7 @@ export const SkillFileNav = ({
               <a
                 href={file.href}
                 aria-current={current ? "page" : undefined}
+                data-cuelume-tap
                 className={cn(
                   "block border-s py-1 ps-3 wrap-break-word no-underline transition-colors",
                   current
@@ -146,6 +147,7 @@ export const SkillFile = ({
       </span>
       <a
         href={skillSourceUrl(skill.name, fileName)}
+        data-cuelume-tap
         className="text-muted-foreground hover:text-foreground flex shrink-0 items-center gap-1 no-underline"
       >
         GitHub

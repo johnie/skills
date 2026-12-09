@@ -45,19 +45,32 @@ export const linkState = (name: string): LinkState => {
 };
 
 const icons = {
-  broken: kleur.yellow("⚠"),
   linked: kleur.green("✓"),
   unlinked: kleur.dim("○"),
+  warning: kleur.yellow("⚠"),
 };
 
-/** One line of the skill list: a dangling link is called out, because it is the state that needs action. */
-export const skillLine = (name: string, state: LinkState): string => {
-  if (state === "broken") {
-    return `${icons.broken} ${name}${kleur.yellow(" (broken)")}`;
-  }
-
-  return `${state === "linked" ? icons.linked : icons.unlinked} ${name}`;
+const stateIcons: Record<LinkState, string> = {
+  absent: icons.unlinked,
+  broken: icons.warning,
+  linked: icons.linked,
+  occupied: icons.warning,
+  stale: icons.unlinked,
 };
+
+/**
+ * Called out after the name: a dangling link and a real file in the way both need action (linking over a real file
+ * fails); a link to somewhere else is replaced by linking.
+ */
+const stateNotes: Partial<Record<LinkState, string>> = {
+  broken: kleur.yellow(" (broken)"),
+  occupied: kleur.yellow(" (not a symlink, remove it to link)"),
+  stale: kleur.dim(" (links elsewhere)"),
+};
+
+/** One line of the skill list. */
+export const skillLine = (name: string, state: LinkState): string =>
+  `${stateIcons[state]} ${name}${stateNotes[state] ?? ""}`;
 
 /** Both return the line to print, and throw an `Error` whose message says why nothing changed. */
 export const linkSkill = (name: string): string => {
@@ -85,6 +98,12 @@ export const linkSkill = (name: string): string => {
 };
 
 export const unlinkSkill = (name: string): string => {
+  // Not checked against discoverSkills(), so a link left by a deleted skill can still be removed; but the name
+  // must stay one entry inside TARGET_DIR, or `unlink ../settings.json` would delete a link outside it.
+  if (name === "" || path.basename(name) !== name) {
+    throw new Error(`Error: '${name}' is not a skill name`);
+  }
+
   const state = linkState(name);
 
   if (state === "absent") {

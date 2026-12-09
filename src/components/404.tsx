@@ -13,7 +13,9 @@ export default function NotFound({ url }: PageProps) {
           No page at <code>{url.pathname}</code>. Check the address for typos.
         </p>
         <p>
-          <a href="/#skills">Browse skills</a>
+          <a href="/#skills" data-cuelume-tap>
+            Browse skills
+          </a>
         </p>
       </Container>
     </Layout>

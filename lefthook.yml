@@ -2,5 +2,5 @@ pre-commit:
   jobs:
     - run: pnpm exec ultracite fix
       # lefthook's default matcher lets `*` cross directories, so this covers nested files too.
-      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,json,jsonc,css,yaml,yml}"
       stage_fixed: true

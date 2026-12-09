@@ -4,6 +4,7 @@ import { Fragment } from "react";
 
 import { Container } from "@/components/container";
 import { Logo } from "@/components/logo";
+import { SoundToggle } from "@/components/sound-toggle";
 import { repoStars } from "@/lib/github";
 import { site } from "@/lib/site";
 import { cn, plural } from "@/lib/utils";
@@ -30,6 +31,7 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
             <li className="shrink-0">
               <a
                 href="/"
+                data-cuelume-tap
                 className="group flex items-center gap-2.5 no-underline"
               >
                 <Logo className="h-5 w-auto" />
@@ -69,6 +71,7 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
                   <li className={cn("min-w-0 truncate", collapse)}>
                     <a
                       href={crumb.href}
+                      data-cuelume-tap
                       aria-current={current ? "page" : undefined}
                       className={cn(
                         "no-underline transition-colors",
@@ -88,7 +91,7 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
         <nav aria-label="Main" className="shrink-0">
           <ul className="flex items-center gap-6 text-sm">
             <li>
-              <a href={site.skillsShUrl} className={linkClass}>
+              <a href={site.skillsShUrl} data-cuelume-tap className={linkClass}>
                 skills.sh
               </a>
             </li>
@@ -96,6 +99,7 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
               <a
                 href={site.homepageUrl}
                 title={site.homepageLabel}
+                data-cuelume-tap
                 className={linkClass}
               >
                 <HugeiconsIcon icon={Globe02Icon} className="size-4" />
@@ -114,6 +118,7 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
                         other: "GitHub, # stars",
                       })
                 }
+                data-cuelume-tap
                 className={linkClass}
               >
                 <HugeiconsIcon icon={GithubIcon} className="size-4" />
@@ -123,6 +128,9 @@ export const SiteHeader = async ({ crumbs = [] }: { crumbs?: Crumb[] }) => {
                   </span>
                 )}
               </a>
+            </li>
+            <li>
+              <SoundToggle className={cn(linkClass, "cursor-pointer")} />
             </li>
           </ul>
         </nav>

@@ -58,6 +58,7 @@ export const CopyButton = ({
   return (
     <Button
       variant="outline"
+      data-cuelume-tap
       className={cn("px-3 font-normal", className)}
       onClick={copy}
       {...props}

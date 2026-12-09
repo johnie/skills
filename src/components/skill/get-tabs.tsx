@@ -41,6 +41,7 @@ export const GetTabs = ({
             <TabsTrigger
               key={tab.value}
               value={tab.value}
+              data-cuelume-tap
               className="h-full flex-none border-e px-4 font-mono font-normal group-data-horizontal/tabs:after:-bottom-px"
             >
               {tab.label}

@@ -15,6 +15,7 @@ export const SiteFooter = () => (
           <li key={link.href}>
             <a
               href={link.href}
+              data-cuelume-tap
               className="text-muted-foreground hover:text-foreground no-underline transition-colors"
             >
               {link.label}
